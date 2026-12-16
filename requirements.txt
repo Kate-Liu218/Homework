@@ -1,0 +1,10 @@
+# 统一 Python 版本：3.10
+# 说明：请 陈昊宇 于 M1（12/17）配好环境后将本文件固定为经过验证的精确版本号（pip freeze / 手动锁定）
+mediapipe
+opencv-python
+numpy
+pandas
+scikit-learn
+joblib
+matplotlib
+streamlit

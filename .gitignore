@@ -1,0 +1,30 @@
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+.venv*/
+venv/
+build/
+dist/
+*.egg-info/
+
+# IDE 与系统临时文件
+.vscode/
+.idea/
+*.log
+logs/
+.DS_Store
+Thumbs.db
+
+# 本地环境变量与私密配置
+.env
+.env.*
+!.env.example
+
+# 原始大体积视频数据集不入库（保留目录 README）
+algorithm/data/raw/*
+!algorithm/data/raw/README.md
