@@ -3,9 +3,11 @@
 > 按时间倒序追加，每天 22:00 前更新。负责范围：`system/`。
 
 ## 2026-12-16
-- 仓库与替身接口（`system/app/mock_predict.py`）已就绪，Day 1 起即可独立开发 Streamlit 界面。
+- 已搭建 Streamlit 页面，支持 MP4、AVI 上传、播放、更换视频和模拟预测。自制步行样例见 `system/demo/walk.mp4`。
+- 本地验证通过。Edge 实测两种格式的上传与播放、重复预测、清空结果和损坏文件提示。`python -m unittest system.tests.test_b1 -v` 的 6 项自动化测试通过。
+- 模拟接口对所有视频返回固定数据。尚未接入真实模型，以上检查不计入 B5 实测记录。下一步为 B2 骨架叠加。
 - 待办索引（B1–B8）：
-  - [ ] B1（12/17）：搭建 `system/app/app.py` 界面框架（先接 `mock_predict.py`）。
+  - [x] B1（12/17）：搭建 `system/app/app.py` 界面框架（已接 `mock_predict.py`，待组长验收）。
   - [ ] B2（12/19）：实现骨架叠加播放。
   - [ ] B3（12/21）：实现红色跌倒报警与概率曲线。
   - [ ] B4（12/22）：切换为 `algorithm.src.predict.predict_video`，完成端到端联调。

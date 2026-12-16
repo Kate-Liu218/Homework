@@ -1,0 +1,80 @@
+/* Scope overrides to this page's keyed containers and native Streamlit controls. */
+.stApp {
+  --blue: #2964ed; --ink: #152342; --muted: #65758e; --line: #e1e7f1;
+  background: #f4f7fc; color: var(--ink);
+  font-family: "Segoe UI","Microsoft YaHei",sans-serif;
+}
+header[data-testid="stHeader"], .st-key-occupied, .stApp [data-testid="stElementToolbar"] {display:none}
+.stApp .stMainBlockContainer {max-width:1200px; padding:0 40px 28px}
+.stApp .stMainBlockContainer > [data-testid="stVerticalBlock"] {gap:0}
+.stApp .st-key-top {min-height:70px; position:relative; isolation:isolate}
+.st-key-top:before {content:"";position:absolute;inset:0;background:white;border-bottom:1px solid var(--line);box-shadow:0 0 0 100vw white;clip-path:inset(0 -100vw);z-index:-1}
+.brand,.heading,.file,.foot,.verdict {display:flex;align-items:center;gap:11px}
+.brand {font:750 23px "Segoe UI",sans-serif;letter-spacing:-.85px;white-space:nowrap}
+.brand i {display:grid;place-items:center;width:37px;height:37px;color:white;border-radius:11px;background:linear-gradient(145deg,#508aff,#2055dc);box-shadow:0 4px 10px #1757ba24}
+.brand span {font:600 16px "Microsoft YaHei",sans-serif;letter-spacing:0;padding-left:18px;margin-left:7px;border-left:1px solid #d5deec}
+.brand small,.heading span {font-size:13px;letter-spacing:0;font-weight:500;margin-left:auto;border-radius:24px;padding:5px 12px;color:#52647f;background:#eff3f9}
+.brand small {color:#89560c;background:#fff5df;display:flex;align-items:center;gap:7px}
+.brand small:before {content:"";width:7px;height:7px;background:#ed9b23;border-radius:100%}
+.st-key-top button[id], .st-key-top button {border:0;color:#596983;background:transparent}
+.stApp .st-key-intro {margin:28px 0 24px}
+.stApp .st-key-intro h1 {font:700 32px/1.35 "Microsoft YaHei",sans-serif;letter-spacing:0;padding:0;margin:0;color:var(--ink)}
+.sub {font-size:15px;color:var(--muted);margin-top:8px}
+.stApp button[kind] {border-radius:10px;font-weight:550;min-height:42px}
+.stApp button[kind=secondary] {border-color:#dbe3f0;color:#345077;background:white}
+.stApp button[kind=secondary]:hover {border-color:var(--blue);color:var(--blue);background:#f7faff}
+.st-key-intro button[kind=secondary] {color:var(--blue);padding:0 18px}
+.stApp button[kind=primary] {min-height:49px;background:var(--blue);color:white;border:0;box-shadow:0 3px 8px #2563eb20}
+.stApp button[kind=primary]:hover {background:#1850d8}
+.stApp button[kind=primary]:disabled {background:#dee6f4;color:#788ba9;box-shadow:none}
+.st-key-media,.st-key-prediction {background:white;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 5px 22px #243c7a06;gap:17px; height:100%}
+.heading {font-size:19px;line-height:30px}
+.heading span {line-height:20px}
+.summary img {width:100%;height:88px}
+.stApp [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > div:has(> .st-key-prediction,> .st-key-media) {flex:1}
+.stApp .st-key-prediction,.stApp .st-key-media {flex:1}
+.st-key-prediction [data-testid="stElementContainer"]:has(.waiting,.summary) {flex:1;display:grid;align-items:center}
+.st-key-media .heading span {background:#edf4ff;color:var(--blue)}
+.st-key-drop [data-testid="stFileUploaderDropzone"] {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:360px;border:2px dashed #bad1fa;border-radius:14px;background:#f7faff;transition:.2s}
+.st-key-drop [data-testid="stFileUploaderDropzone"]:hover {background:#f0f6ff;border-color:#669bfa}
+.st-key-drop [data-testid="stFileUploaderDropzoneInstructions"] {display:none}
+.st-key-drop [data-testid="stFileUploaderDropzone"]:before {
+  content:"将视频拖放到这里";display:block;padding-top:104px;font-size:18px;font-weight:600;color:var(--ink);
+  background:center top / 134px 96px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 100'%3E%3Crect x='36' y='12' width='77' height='63' rx='10' transform='rotate(11 74 43)' fill='%23c3daff'/%3E%3Crect x='23' y='18' width='79' height='63' rx='10' transform='rotate(-9 62 50)' fill='%238bb4ff'/%3E%3Crect x='29' y='25' width='82' height='59' rx='10' fill='%233d78f4'/%3E%3Cpath d='M62 44Q62 41 65 43L82 53Q85 55 82 57L65 67Q62 69 62 66Z' fill='white'/%3E%3Ccircle cx='106' cy='76' r='17' fill='white' stroke='%23e0eaff' stroke-width='3'/%3E%3Cpath d='M106 84V69m-6 6 6-6 6 6' fill='none' stroke='%23306df6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.st-key-drop [data-testid="stFileUploaderDropzone"]:after {content:"支持 MP4、AVI 格式，单个文件不超过 200 MB";font-size:13px;color:var(--muted)}
+.st-key-drop [data-testid="stFileUploaderDropzone"] button[kind] {order:2;font-size:0;color:white;background:var(--blue);border:none;min-width:132px;margin-top:14px;box-shadow:0 4px 10px #2563eb26}
+.st-key-drop [data-testid="stFileUploaderDropzone"] button[kind]:after {content:"选择视频";font-size:15px}
+.st-key-drop [data-testid="stFileUploaderDropzone"] button[kind] [data-testid="stMarkdownContainer"] {display:none}
+.st-key-drop [data-testid="stFileUploaderDropzone"] button[kind]:hover {background:#154dcc}
+.upload-hint,.notice,.foot,.file,.waiting span,.numbers,.chart,.ticks {font-size:14px;color:var(--muted)}
+.upload-hint,.notice {text-align:center;font-size:13px}
+.st-key-media video {border-radius:12px;display:block;max-height:390px;object-fit:contain;background:#121a2b}
+.file {justify-content:space-between;flex-wrap:wrap;gap:5px}
+.file strong {color:#314463;overflow-wrap:anywhere}
+.waiting,.summary {min-height:292px;display:flex;flex-direction:column;justify-content:center}
+.waiting {align-items:center;gap:7px}
+.waiting b {font-size:18px;margin-top:12px}
+.summary {gap:9px}
+.verdict {justify-content:space-between;color:#3d5da6;background:#f0f5ff;padding:12px 15px;border-radius:10px;font-size:14px}
+.verdict strong {font-size:16px;color:#2153c3}
+.numbers {display:grid;grid-template-columns:1fr 1fr;padding:10px 0}
+.numbers div+div {border-left:1px solid var(--line);padding-left:23px}
+.numbers b {display:block;font:bold 25px "Segoe UI",sans-serif;color:var(--ink);margin-top:4px}
+.chart,.ticks,.foot {display:flex;justify-content:space-between}
+.chart {color:#334764;font-weight:600}
+.chart span,.ticks {color:#7385a0;font-size:12px;font-weight:400}
+.foot {margin-top:25px;font-size:13px;color:#708199}
+@media(max-width:850px){
+ .stApp .stMainBlockContainer {padding:0 16px 20px}
+ .st-key-media,.st-key-prediction {padding:17px}
+ .brand span,.foot span {display:none}
+ .stApp .st-key-intro {margin:23px 0 18px}
+ .stApp .st-key-intro h1 {font-size:26px}
+ .st-key-drop [data-testid="stFileUploaderDropzone"] {min-height:286px}
+ .waiting {min-height:190px}
+ .brand {font-size:19px;gap:6px}
+ .brand small {padding:4px 8px;font-size:12px}
+ .sub {font-size:13px}
+ .st-key-top,.st-key-intro {gap:6px}
+}
