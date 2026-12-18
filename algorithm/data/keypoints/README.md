@@ -13,4 +13,4 @@
 
 ## 重新提取
 
-在仓库根目录运行 `python -m algorithm.src.extract`，默认处理 `algorithm/data/raw/` 下的 URFD 视频。要单独试跑官方 URFD 视频，可以用 `python -m algorithm.src.extract --urfd-rgb --output-dir <试跑目录> <视频路径>`。普通 RGB 视频可直接传入路径。
+按[算法运行说明](../../src/README.md)安装 Pose Landmarker Full 后，在仓库根目录运行 `python -m algorithm.src.extract`，默认处理 `algorithm/data/raw/` 下的 URFD 视频。要单独试跑官方 URFD 视频，可以用 `python -m algorithm.src.extract --urfd-rgb --output-dir <试跑目录> <视频路径>`。普通 RGB 视频可直接传入路径。

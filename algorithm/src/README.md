@@ -37,6 +37,15 @@ print(result["is_fall"], result["fall_time"])
 - 对仓库 `algorithm/data/raw/` 中的 URFD 原片，模型取右半边 RGB 画面提取特征。`predict_video()` 返回的 `keypoints` 已映射到原始全画面坐标，帧号可用于骨架叠加。其他视频按整帧 RGB 输入。
 
 ## 运行方式（在仓库根目录 `homework/` 下执行）
+
+使用 Python 3.10，依赖锁定为 Streamlit 1.65.0 和 MediaPipe Tasks 1.4.0。激活项目虚拟环境后先安装依赖，再安装一次 [Google Pose Landmarker Full](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker#models)。安装命令校验 SHA-256，并将 `.task` 文件写入当前虚拟环境的 `share/`。读取视频和推理时使用本地模型文件。
+
+```bash
+python -m pip install -r requirements.txt
+python -m algorithm.src.extract --install-model
+```
+
+准备好本地 URFD 原始视频后，可重新提取关键点和训练模型。
 ```bash
 python -m algorithm.src.extract
 python -m algorithm.src.train
