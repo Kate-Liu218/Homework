@@ -52,6 +52,13 @@ header[data-testid="stHeader"], .st-key-occupied, .stApp [data-testid="stElement
 .st-key-media video {border-radius:12px;display:block;max-height:390px;object-fit:contain;background:#121a2b}
 .file {justify-content:space-between;flex-wrap:wrap;gap:5px}
 .file strong {color:#314463;overflow-wrap:anywhere}
+.pose-key {display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:#425575;font-size:13px}
+.pose-key span {display:flex;align-items:center;gap:6px}
+.pose-key span:before {content:"";width:11px;height:11px;border-radius:50%;background:#38ffc3;border:1px solid #16ac89}
+.pose-key span+span:before {background:#ffc537;border-color:#de9b1e}
+.pose-key small {margin-left:auto;font-size:13px;color:var(--muted)}
+.st-key-media [role="switch"][aria-checked="true"] {accent-color:var(--blue)}
+.st-key-media [data-testid="stDownloadButton"] button {color:var(--blue);background:#f2f7ff;border-color:#d5e4ff}
 .waiting,.summary {min-height:292px;display:flex;flex-direction:column;justify-content:center}
 .waiting {align-items:center;gap:7px}
 .waiting b {font-size:18px;margin-top:12px}

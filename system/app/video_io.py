@@ -29,7 +29,7 @@ def video_path(name, data):
         yield path
 
 
-def _webm(capture, frame, fps, path):
+def encode_webm(capture, frame, fps, path, draw=None):
     # Chromium cannot play AVI or MPEG-4 Part 2 natively. Use OpenCV's VP8 encoder.
     h, w = frame.shape[:2]
     scale = min(1, 960 / max(h, w))
@@ -38,14 +38,22 @@ def _webm(capture, frame, fps, path):
     try:
         if not writer.isOpened():
             raise ValueError("本机无法生成 WebM 预览，请使用 H.264 编码的 MP4 文件。")
+        index = 0
         while frame is not None:
-            writer.write(cv2.resize(frame, size, interpolation=cv2.INTER_AREA))
+            output = cv2.resize(frame, size, interpolation=cv2.INTER_AREA)
+            if draw is not None:
+                draw(output, index)
+            writer.write(output)
+            index += 1
             ok, frame = capture.read()
             if not ok:
                 break
     finally:
         writer.release()
-    return path.read_bytes()
+    data = path.read_bytes()
+    if not data:
+        raise ValueError("视频编码失败，请尝试其他视频。")
+    return data
 
 
 def prepare_preview(name, data):
@@ -70,7 +78,7 @@ def prepare_preview(name, data):
                 raise ValueError("无法获取帧率或时长，请重新导出视频。")
             codec = (int(cap.get(cv2.CAP_PROP_FOURCC)) & 0xffffffff).to_bytes(4, "little").lower()
             direct = path.suffix == ".mp4" and codec in (b"avc1", b"h264")
-            webm = None if direct else _webm(cap, first, fps, path.with_suffix(".webm"))
+            webm = None if direct else encode_webm(cap, first, fps, path.with_suffix(".webm"))
             return Preview(w, h, fps, int(count), webm)
         finally:
             cap.release()

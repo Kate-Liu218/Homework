@@ -13,12 +13,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from system.app.mock_predict import predict_video
+from system.app.skeleton import render_overlay
 from system.app.video_io import prepare_preview, video_path
 from system.app.views import heading, result_view, topbar
 
 
 def clear_preview():
-    for key in ("preview", "result", "problem"):
+    for key in ("preview", "result", "problem", "overlay"):
         st.session_state.pop(key, None)
 
 
@@ -26,6 +27,55 @@ def reset(demo=False):
     clear_preview()
     st.session_state.demo = demo
     st.session_state.serial += 1
+
+
+def show_video(name, data, controls):
+    state = st.session_state
+    info = state.preview
+    with controls:
+        enabled = st.toggle("骨架叠加", value=state.demo, key=f"pose{state.serial}")
+    if enabled and "overlay" not in state:
+        bar = st.progress(0.0, text="正在逐帧绘制骨架…")
+        try:
+            with video_path(name, data) as path:
+                # Fixed mock coordinates only match walk.mp4, never arbitrary uploads.
+                points = predict_video(str(path))["keypoints"] if state.demo else None
+                state.overlay = render_overlay(path, info, points, bar.progress)
+        except ValueError as exc:
+            st.warning(str(exc))
+        except (OSError, RuntimeError, ImportError, cv2.error):
+            st.warning("骨架生成失败，已保留原视频预览。请检查模型及视频编码。")
+        finally:
+            bar.empty()
+
+    overlay = state.get("overlay") if enabled else None
+    if overlay and overlay.drawn:
+        st.video(overlay.webm, format="video/webm")
+    else:
+        if overlay:
+            st.info("没有可绘制的关节连线，正在显示原视频。")
+        if info.webm is None:
+            st.video(data)
+        else:
+            st.video(info.webm, format="video/webm")
+    label = "步行示例.mp4" if state.demo else escape(name)
+    note = " · 静音预览" if info.webm or (overlay and overlay.drawn) else ""
+    st.html(f'<div class="file"><strong>{label}</strong><span>'
+            f'{info.width} × {info.height} · {info.frames/info.fps:.1f} 秒 · '
+            f'{info.fps:.1f} fps{note}</span></div>')
+    if overlay and overlay.mismatch:
+        st.warning("关键点和视频帧数不同，按帧序号匹配，缺失帧保留原画面。")
+    if overlay and overlay.drawn:
+        source = "示例坐标" if state.demo else "本机姿态估计"
+        st.html(f'<div class="pose-key"><span>左侧</span><span>右侧</span>'
+                f'<small>{source} · 已绘制 {overlay.drawn}/{overlay.frames} 帧</small></div>')
+        with st.container(horizontal=True):
+            st.button("更换视频", icon=":material/swap_horiz:", on_click=reset, width="stretch")
+            st.download_button("下载骨架视频", overlay.webm, file_name="pose.webm",
+                               mime="video/webm", icon=":material/download:", width="stretch",
+                               on_click="ignore")
+    else:
+        st.button("更换视频", icon=":material/swap_horiz:", on_click=reset, width="stretch")
 
 
 def main():
@@ -37,13 +87,16 @@ def main():
     topbar()
     with st.container(key="intro", horizontal=True, vertical_alignment="center"):
         with st.container(gap=None):
-            st.html('<h1>视频分析</h1><div class="sub">上传单人视频，预览画面并查看模拟预测结果。</div>')
+            st.html('<h1>视频分析</h1><div class="sub">上传单人视频，查看人体骨架并体验模拟跌倒预测。</div>')
         if not state.demo:
             st.button("载入示例视频", icon=":material/movie:", on_click=reset, args=(True,))
 
     left, right = st.columns([1.52, 1], gap="medium")
     with left, st.container(key="media", border=True):
-        heading("video", "视频预览", "示例视频" if state.demo else "")
+        with st.container(horizontal=True, vertical_alignment="center"):
+            with st.container():
+                heading("video", "视频预览", "")
+            controls = st.container(width="content")
         if state.demo:
             name = "walk.mp4"
             data = (HERE.parent / "demo" / name).read_bytes()
@@ -67,18 +120,9 @@ def main():
                     state.problem = "视频解码失败，请尝试其他文件。"
             if "problem" in state:
                 st.error(state.problem)
+                st.button("更换视频", icon=":material/swap_horiz:", on_click=reset, width="stretch")
             else:
-                info = state.preview
-                if info.webm is None:
-                    st.video(data)
-                else:
-                    st.video(info.webm, format="video/webm")
-                label = "步行示例.mp4" if state.demo else escape(name)
-                note = " · 静音转码预览" if info.webm else ""
-                st.html(f'<div class="file"><strong>{label}</strong><span>'
-                        f'{info.width} × {info.height} · {info.frames/info.fps:.1f} 秒 · '
-                        f'{info.fps:.1f} fps{note}</span></div>')
-            st.button("更换视频", icon=":material/swap_horiz:", on_click=reset, width="stretch")
+                show_video(name, data, controls)
         else:
             st.html('<div class="upload-hint">建议使用固定机位拍摄，保持单人全身入镜。</div>')
 
