@@ -4,6 +4,8 @@ from base64 import b64encode
 
 import streamlit as st
 
+from system.app.probability import probability_chart
+
 
 ICONS = {
     "video": '<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-3v10l-6-3"/>',
@@ -37,10 +39,10 @@ def topbar():
 1. 选择 MP4、AVI 文件，或载入自制步行示例。
 2. 播放预览，确认画面完整。部分视频会转为静音 WebM。
 3. 打开「骨架叠加」对照原画，点击「下载骨架视频」保存静音 WebM。示例使用动画坐标，上传视频使用本机 MediaPipe，缺失帧保留原画。
-4. 点击「运行模拟预测」查看固定的模拟结果。
+4. 点击「运行模拟预测」或切换模拟场景。红色虚线表示阈值，红色竖线标出首次跌倒时刻。指向曲线可查看每个窗口的数值。
 5. 点击「更换视频」清除当前结果并重新上传。
 
-模拟接口对所有输入返回同一组数据，不能用于实际判断跌倒。""")
+两组模拟数据独立于视频画面，不能用于实际判断跌倒。""")
 
 
 def heading(kind, title, status):
@@ -48,7 +50,7 @@ def heading(kind, title, status):
     st.html(f'<div class="heading">{icon(kind)}<b>{title}</b>{badge}</div>')
 
 
-def result_view(result, ready):
+def result_view(result, ready, threshold):
     if result is None:
         label = "视频已就绪" if ready else "等待上传视频"
         help_text = "点击下方按钮查看模拟结果" if ready else "上传后可运行模拟预测"
@@ -65,27 +67,25 @@ def result_view(result, ready):
         st.html(f'<div class="waiting">{monitor}<b>{label}</b><span>{help_text}</span></div>')
         return
 
-    times, probs = result["times"], result["probs"]
-    event = "检测到跌倒" if result["is_fall"] else "未检测到跌倒"
-    when = "—" if result["fall_time"] is None else f'{result["fall_time"]:.2f} 秒'
-    points = " ".join(f"{300*(t-times[0])/(times[-1]-times[0]):.2f},{77-72*p:.2f}"
-                      for t, p in zip(times, probs))
-    graph = svg_image(f"""
-      <svg viewBox="0 0 300 80" preserveAspectRatio="none" width="100%" height="88" role="img" aria-label="模拟概率随时间变化">
-        <defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
-          <stop stop-color="#4984ff" stop-opacity=".27"/><stop offset="1" stop-color="#4984ff" stop-opacity=".02"/>
-        </linearGradient></defs>
-        <path d="M0 5H300 M0 41H300 M0 77H300" stroke="#e6edfa" stroke-dasharray="4 3"/>
-        <polygon points="0,77 {points} 300,77" fill="url(#area)"/>
-        <polyline points="{points}" fill="none" stroke="#326dff" stroke-width="2.5" stroke-linejoin="round"/>
-      </svg>""", "模拟概率随时间变化")
+    first = result["fall_time"]
+    probs = result["probs"]
+    alarm = result["is_fall"]
+    when = f"{first:.2f} 秒" if alarm else "—"
+    title = "跌倒报警" if alarm else "未检测到跌倒"
+    style = "alarm" if alarm else "normal"
+    role = "alert" if alarm else "status"
+    glyph = ('<path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3Z"/>'
+             '<path d="M12 9v4m0 4h.01"/>' if alarm else
+             '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')
+    symbol = svg_image(f'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" '
+                       f'stroke="white" stroke-linecap="round" stroke-width="2">{glyph}</svg>')
     st.html(f"""
-    <div class="summary">
-      <div class="verdict"><span>模拟判定</span><strong>{event}</strong></div>
+    <div class="summary {style}">
+      <div class="verdict" role="{role}">{symbol}<strong>{title}</strong><span>模拟结果</span></div>
       <div class="numbers">
         <div>首次跌倒时刻<b>{when}</b></div><div>峰值概率<b>{max(probs):.0%}</b></div>
       </div>
-      <div class="chart">模拟跌倒概率<span>{len(times)} 个时间窗口</span></div>
-      {graph}
-      <div class="ticks">{times[0]:.2f} 秒<span>{times[-1]:.2f} 秒</span></div>
+      <div class="chart">跌倒概率随时间变化<span>阈值 {threshold:.0%}</span></div>
     </div>""")
+    st.altair_chart(probability_chart(result, threshold), theme=None, width="stretch",
+                    alt=f"模拟跌倒概率，共 {len(probs)} 个窗口，首次跌倒时刻 {when}")

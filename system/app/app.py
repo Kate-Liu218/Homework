@@ -12,14 +12,15 @@ ROOT = HERE.parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from system.app.mock_predict import predict_video
+from system.app.mock_predict import MOCK_THRESHOLD, normal_demo, predict_video
+from system.app.probability import validate_result
 from system.app.skeleton import render_overlay
 from system.app.video_io import prepare_preview, video_path
 from system.app.views import heading, result_view, topbar
 
 
 def clear_preview():
-    for key in ("preview", "result", "problem", "overlay"):
+    for key in ("preview", "result", "problem", "overlay", "prediction_error", "run_prediction"):
         st.session_state.pop(key, None)
 
 
@@ -27,6 +28,46 @@ def reset(demo=False):
     clear_preview()
     st.session_state.demo = demo
     st.session_state.serial += 1
+
+
+def request_prediction():
+    st.session_state.run_prediction = True
+
+
+def show_prediction(name, data):
+    state = st.session_state
+    ready = "preview" in state
+    with st.container(horizontal=True, vertical_alignment="center"):
+        with st.container():
+            heading("pulse", "预测结果", "" if ready else "等待视频")
+        if ready:
+            scenario = st.segmented_control(
+                "模拟场景", ["跌倒模拟", "正常模拟"], default="跌倒模拟",
+                required=True, key=f"scenario{state.serial}", label_visibility="collapsed",
+                on_change=request_prediction,
+            )
+    if ready and state.pop("run_prediction", False):
+        state.pop("result", None)
+        state.pop("prediction_error", None)
+        predictor = normal_demo if scenario == "正常模拟" else predict_video
+        try:
+            with video_path(name, data) as path:
+                result = predictor(str(path))
+            validate_result(result)
+            state.result = result
+        except ValueError as exc:
+            state.prediction_error = f"无法显示预测结果。{exc}"
+        except (OSError, RuntimeError, cv2.error):
+            state.prediction_error = "模拟预测未完成，请重试或更换视频。"
+
+    if "prediction_error" in state:
+        st.error(state.prediction_error)
+    else:
+        result_view(state.get("result"), ready, MOCK_THRESHOLD)
+    st.button("重新模拟预测" if "result" in state else "运行模拟预测", type="primary",
+              icon=":material/play_arrow:", disabled=not ready, width="stretch",
+              on_click=request_prediction)
+    st.html('<div class="notice">模拟结果仅用于演示，与视频中的实际动作无关。</div>')
 
 
 def show_video(name, data, controls):
@@ -127,21 +168,7 @@ def main():
             st.html('<div class="upload-hint">建议使用固定机位拍摄，保持单人全身入镜。</div>')
 
     with right, st.container(key="prediction", border=True):
-        ready = "preview" in state
-        done = "result" in state
-        heading("pulse", "预测结果", "已完成" if done else "待预测" if ready else "等待视频")
-        result_view(state.get("result"), ready)
-        if st.button("重新模拟预测" if done else "运行模拟预测", type="primary",
-                     icon=":material/play_arrow:", disabled=not ready, width="stretch"):
-            try:
-                with video_path(name, data) as path:
-                    state.result = predict_video(str(path))
-            except (OSError, ValueError, RuntimeError, cv2.error):
-                state.pop("result", None)
-                st.error("模拟预测未完成，请重新选择视频后再试。")
-            else:
-                st.rerun()
-        st.html('<div class="notice">模拟接口返回固定数据，结果与视频内容无关。</div>')
+        show_prediction(name, data)
 
     st.html('<div class="foot">视频由本地服务处理，临时文件用后删除。<span>课程演示 · 仅供学习</span></div>')
 

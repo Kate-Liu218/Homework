@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Any
 import numpy as np
 
+MOCK_THRESHOLD = 0.50
+
 
 def predict_video(video_path: str) -> dict[str, Any]:
     """返回符合 `doc/api/predict-interface.md` 契约的模拟推理结果。
@@ -21,25 +23,29 @@ def predict_video(video_path: str) -> dict[str, Any]:
     Returns:
         dict[str, Any]: 包含 times, probs, is_fall, fall_time, keypoints 5 个字段。
     """
-    fps = 30.0
+    return _sample([0.06, 0.08, 0.11, 0.15, 0.24, 0.62, 0.89, 0.93, 0.91, 0.85, 0.72, 0.40, 0.18])
 
-    # 构造 13 个模拟滑动窗口（对应 30 帧窗口、步长 5 帧）
-    times = [round((i * 5 + 15) / fps, 2) for i in range(13)]
-    probs = [0.06, 0.08, 0.11, 0.15, 0.24, 0.62, 0.89, 0.93, 0.91, 0.85, 0.72, 0.40, 0.18]
+
+def normal_demo(video_path: str) -> dict[str, Any]:
+    """低于模拟阈值的对照序列，仅用于测试未报警界面。"""
+    return _sample([0.05, 0.09, 0.08, 0.12, 0.17, 0.22, 0.18, 0.13, 0.16, 0.11, 0.08, 0.09, 0.06])
+
+
+def _sample(probs: list[float]) -> dict[str, Any]:
+    # 窗口中心时刻，30 帧窗口、步长 5 帧、30 fps。
+    times = [round((i * 5 + 15) / 30, 2) for i in range(len(probs))]
 
     # 与 walk.mp4 同源的逐帧投影，只用于内置样例。概率仍是固定的接口测试数据。
     fixture = Path(__file__).resolve().parents[1] / "demo" / "walk_pose.npz"
     with np.load(fixture, allow_pickle=False) as archive:
         keypoints = archive["keypoints"]
 
-    fall_indices = [i for i, p in enumerate(probs) if p >= 0.5]
-    is_fall = len(fall_indices) > 0
-    fall_time = times[fall_indices[0]] if is_fall else None
+    fall_time = next((t for t, p in zip(times, probs) if p >= MOCK_THRESHOLD), None)
 
     return {
         "times": times,
         "probs": probs,
-        "is_fall": is_fall,
+        "is_fall": fall_time is not None,
         "fall_time": fall_time,
         "keypoints": keypoints,
     }

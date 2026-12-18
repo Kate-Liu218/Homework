@@ -30,10 +30,9 @@ header[data-testid="stHeader"], .st-key-occupied, .stApp [data-testid="stElement
 .st-key-media,.st-key-prediction {background:white;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 5px 22px #243c7a06;gap:17px; height:100%}
 .heading {font-size:19px;line-height:30px}
 .heading span {line-height:20px}
-.summary img {width:100%;height:88px}
 .stApp [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > div:has(> .st-key-prediction,> .st-key-media) {flex:1}
 .stApp .st-key-prediction,.stApp .st-key-media {flex:1}
-.st-key-prediction [data-testid="stElementContainer"]:has(.waiting,.summary) {flex:1;display:grid;align-items:center}
+.st-key-prediction [data-testid="stElementContainer"]:has(.waiting) {flex:1;display:grid;align-items:center}
 .st-key-media .heading span {background:#edf4ff;color:var(--blue)}
 .st-key-drop [data-testid="stFileUploaderDropzone"] {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:360px;border:2px dashed #bad1fa;border-radius:14px;background:#f7faff;transition:.2s}
 .st-key-drop [data-testid="stFileUploaderDropzone"]:hover {background:#f0f6ff;border-color:#669bfa}
@@ -59,18 +58,24 @@ header[data-testid="stHeader"], .st-key-occupied, .stApp [data-testid="stElement
 .pose-key small {margin-left:auto;font-size:13px;color:var(--muted)}
 .st-key-media [role="switch"][aria-checked="true"] {accent-color:var(--blue)}
 .st-key-media [data-testid="stDownloadButton"] button {color:var(--blue);background:#f2f7ff;border-color:#d5e4ff}
-.waiting,.summary {min-height:292px;display:flex;flex-direction:column;justify-content:center}
-.waiting {align-items:center;gap:7px}
+.waiting,.summary {display:flex;flex-direction:column;justify-content:center}
+.waiting {min-height:292px;align-items:center;gap:7px}
 .waiting b {font-size:18px;margin-top:12px}
-.summary {gap:9px}
-.verdict {justify-content:space-between;color:#3d5da6;background:#f0f5ff;padding:12px 15px;border-radius:10px;font-size:14px}
-.verdict strong {font-size:16px;color:#2153c3}
+.summary {gap:12px}
+.verdict {background:#097858;color:#fff;padding:13px 15px;border-radius:11px;font-size:13px}
+.verdict span {margin-left:auto;color:white;background:#ffffff26;padding:3px 9px;border-radius:6px}
+.verdict strong {font-size:18px;letter-spacing:.4px}
+.alarm .verdict {background:#cf293d}
+.alarm .numbers div:first-child b {color:#c92338}
+.st-key-prediction [data-testid="stButtonGroup"] button[kind] {min-height:32px;font-size:13px}
+.stApp .st-key-prediction {gap:14px}
 .numbers {display:grid;grid-template-columns:1fr 1fr;padding:10px 0}
 .numbers div+div {border-left:1px solid var(--line);padding-left:23px}
 .numbers b {display:block;font:bold 25px "Segoe UI",sans-serif;color:var(--ink);margin-top:4px}
-.chart,.ticks,.foot {display:flex;justify-content:space-between}
+.chart,.foot {display:flex;justify-content:space-between}
 .chart {color:#334764;font-weight:600}
-.chart span,.ticks {color:#7385a0;font-size:12px;font-weight:400}
+.chart span {display:flex;align-items:center;gap:6px;color:#596a85;font-size:13px;font-weight:400}
+.chart span:before {content:"";width:22px;border-top:2px dashed #d73542}
 .foot {margin-top:25px;font-size:13px;color:#708199}
 @media(max-width:850px){
  .stApp .stMainBlockContainer {padding:0 16px 20px}
