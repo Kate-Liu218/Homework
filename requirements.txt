@@ -1,10 +1,10 @@
-# 统一 Python 版本：3.10
-# 说明：请 陈昊宇 于 M1（12/17）配好环境后将本文件固定为经过验证的精确版本号（pip freeze / 手动锁定）
-mediapipe
-opencv-python
-numpy
-pandas
-scikit-learn
-joblib
-matplotlib
-streamlit
+# Python 3.10（已在 Windows x64 的 Python 3.10.22 验证）
+# MediaPipe 0.10.21 依赖 opencv-contrib-python，由它提供 cv2。
+mediapipe==0.10.21
+opencv-contrib-python==4.11.0.86
+numpy==1.26.4
+pandas==2.3.3
+scikit-learn==1.7.2
+joblib==1.6.0
+matplotlib==3.10.9
+streamlit==1.60.0

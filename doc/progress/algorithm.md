@@ -5,7 +5,7 @@
 ## 2026-12-16
 - 仓库与接口占位文件（`algorithm/src/predict.py`）已就绪。
 - 待办索引（A1–A9）：
-  - [ ] A1（12/17）：配 Python 3.10 环境，锁定 `requirements.txt`；下载 URFD 至 `algorithm/data/raw/`。
+  - [x] A1（12/17）：在 Windows x64 创建 `.venv-a1`（Python 3.10.22），安装并锁定 `requirements.txt` 的直接依赖。已下载 [URFD 官方 Camera 0 视频](https://fenix.ur.edu.pl/~mkepski/ds/uf.html)至 `algorithm/data/raw/`（30 段跌倒、40 段日常活动），全部可完整解码，由 Git 忽略。`pip check`、MediaPipe Pose 试跑及 B1 的 6 项测试通过。
   - [ ] A2（12/18）：整理 `algorithm/data/labels.csv`。
   - [ ] A3（12/19）：实现 `algorithm/src/extract.py`，提取关键点 CSV 并统计检测失败率。
   - [ ] A4（12/20）：实现 `algorithm/src/features.py`。
