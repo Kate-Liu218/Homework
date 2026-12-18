@@ -14,10 +14,12 @@
 
 ```csv
 video,fall_start,fall_end,split
-fall-01-cam0.mp4,115,160,train
-fall-02-cam0.mp4,98,142,val
+fall-01-cam0.mp4,82,111,test
+fall-05-cam0.mp4,78,107,val
 adl-01-cam0.mp4,-1,-1,test
 ```
 
-- `fall_start` / `fall_end`：跌倒起止帧编号；**日常非跌倒视频填 `-1,-1`**。
-- `split`：建议直接记录按视频划分后的 `train` / `val` / `test`（70% / 15% / 15%），确保不发生数据泄露。
+- `fall_start` / `fall_end` 采用从 0 开始的 MP4 帧索引，区间包含两端。以 URFD 官方帧标签 `0`（跌倒过渡段）的第一帧和最后一帧作为区间，从官方帧号减 1。标签 `1` 表示已倒地。官方过渡段固定为 30 帧，起点可能早于画面中明显的下坠。日常活动视频填 `-1,-1`。
+- `split` 按视频分层，固定种子 `42`。训练集 49 段（21 跌倒、28 日常），验证集 11 段（5 跌倒、6 日常），测试集 10 段（4 跌倒、6 日常）。同一视频的所有滑动窗口继承相同划分。
+- 官方 Camera 0 的 MP4 为 640×240、30 FPS，左半是深度图，右半是 RGB。对 URFD 做姿态提取时使用右半画面，保留原帧序号。
+- 标注改编自 [URFD 官方 Camera 0 帧级标签](https://fenix.ur.edu.pl/~mkepski/ds/uf.html)（Kwolek & Kepski, 2014），沿用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。
