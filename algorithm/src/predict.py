@@ -9,6 +9,8 @@ from __future__ import annotations
 from typing import Any
 import numpy as np
 
+from . import features
+
 
 def extract_keypoints(video_path: str) -> tuple[np.ndarray, float]:
     """逐帧提取视频中的 MediaPipe 33 个姿态关键点。
@@ -35,7 +37,7 @@ def compute_features(keypoints: np.ndarray, fps: float) -> np.ndarray:
     Returns:
         np.ndarray: shape 为 (W, F) 的 float32 特征矩阵（W 为窗口数量，F 为特征维数）。
     """
-    raise NotImplementedError("请由陈昊宇在 12/20–12/21 期间实现 compute_features()")
+    return features.compute_features(keypoints, fps)
 
 
 def predict_video(video_path: str) -> dict[str, Any]:
