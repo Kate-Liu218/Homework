@@ -1,57 +1,86 @@
 """算法推理接口（负责人：陈昊宇）。
 
-本模块为 `algorithm/` 向 `system/` 暴露的冻结接口契约实现文件。
-接口规范详见：`doc/api/predict-interface.md`。
+冻结的输入和返回字段见 doc/api/predict-interface.md。
 """
 
 from __future__ import annotations
 
+from pathlib import Path
+import re
 from typing import Any
+
+import joblib
 import numpy as np
 
-from . import features
+from . import extract, features
+
+
+MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "model.pkl"
+URFD_RAW_DIR = (extract.DATA_DIR / "raw").resolve()
+
+
+def _is_packed_urfd(video_path: str) -> bool:
+    path = Path(video_path).resolve()
+    return path.parent == URFD_RAW_DIR and re.fullmatch(
+        r"(?:fall|adl)-[0-9]{2}-cam0\.mp4", path.name, flags=re.IGNORECASE,
+    ) is not None
 
 
 def extract_keypoints(video_path: str) -> tuple[np.ndarray, float]:
-    """逐帧提取视频中的 MediaPipe 33 个姿态关键点。
+    """提取每帧的 33 个关键点及 FPS，未检测到人体的帧填 NaN。
 
-    Args:
-        video_path: 输入视频文件路径（.mp4 / .avi）。
-
-    Returns:
-        tuple[np.ndarray, float]:
-            - keypoints: shape 为 (N, 33, 4) 的 float32 数组，最后一维为 (x, y, z, visibility)；
-              未检测到人体的帧应填充 np.nan。
-            - fps: 视频帧率（float）。
+    仓库 raw 目录中的 URFD 原片使用右半边 RGB 画面的坐标，供特征提取。
     """
-    raise NotImplementedError("请由陈昊宇在 12/19–12/21 期间实现 extract_keypoints()")
+    return extract.extract_keypoints(video_path, crop_urfd_rgb=_is_packed_urfd(video_path))
 
 
 def compute_features(keypoints: np.ndarray, fps: float) -> np.ndarray:
-    """对关键点序列做预处理、归一化及滑动窗口特征提取。
-
-    Args:
-        keypoints: shape 为 (N, 33, 4) 的关键点数组。
-        fps: 视频帧率。
-
-    Returns:
-        np.ndarray: shape 为 (W, F) 的 float32 特征矩阵（W 为窗口数量，F 为特征维数）。
-    """
+    """从形状为 (N, 33, 4) 的关键点序列生成 (W, F) 的 float32 特征。"""
     return features.compute_features(keypoints, fps)
 
 
 def predict_video(video_path: str) -> dict[str, Any]:
-    """对单段视频执行完整跌倒检测推理。
+    """返回窗口中心时刻、跌倒概率、首次报警及用于原画面的骨架坐标。
 
-    Args:
-        video_path: 输入视频文件路径。
-
-    Returns:
-        dict[str, Any]: 必须包含以下 5 个键：
-            - "times" (list[float]): 每个窗口对应的时间（秒）
-            - "probs" (list[float]): 每个窗口的跌倒概率，范围 [0.0, 1.0]
-            - "is_fall" (bool): 是否检测到跌倒
-            - "fall_time" (float | None): 首次跌倒时刻（秒），未跌倒为 None
-            - "keypoints" (np.ndarray): shape 为 (N, 33, 4)，供界面绘制骨架叠加
+    部分窗口无特征时用 0.0 占位且不参与报警。没有完整窗口时返回空曲线。
+    视频有完整窗口但全部无法评分时抛出 ValueError。
     """
-    raise NotImplementedError("请由陈昊宇于 12/21（M2 里程碑）前交付 predict_video()")
+    keypoints, fps = extract_keypoints(video_path)
+    matrix = compute_features(keypoints, fps)
+    bounds = features.window_frame_bounds(len(keypoints))
+    times = (bounds[:, 0] + features.WINDOW_SIZE / 2) / fps
+    probs = np.zeros(len(times), dtype=np.float64)
+    fall_time = None
+
+    if len(times):
+        usable = np.isfinite(matrix).all(axis=1)
+        if not usable.any():
+            raise ValueError("视频中没有可用于跌倒判断的姿态窗口。")
+
+        bundle = joblib.load(MODEL_PATH)
+        classifier = bundle["model"]
+        threshold = float(bundle["threshold"])
+        if (tuple(bundle["feature_names"]) != features.FEATURE_NAMES
+                or classifier.n_features_in_ != matrix.shape[1]
+                or not np.array_equal(classifier.classes_, [0, 1])):
+            raise ValueError("模型与当前的姿态特征或类别定义不匹配。")
+        if not 0 < threshold <= 1:
+            raise ValueError("模型的跌倒阈值无效。")
+
+        probs[usable] = classifier.predict_proba(matrix[usable])[:, 1]
+        alarms = np.flatnonzero(usable & (probs >= threshold))
+        if alarms.size:
+            fall_time = float(times[alarms[0]])
+
+    if _is_packed_urfd(video_path):
+        # Return overlay coordinates on the original depth-plus-RGB frame.
+        keypoints[:, :, 0] = 0.5 + 0.5 * keypoints[:, :, 0]
+        keypoints[:, :, 2] *= 0.5
+
+    return {
+        "times": times.tolist(),
+        "probs": probs.tolist(),
+        "is_fall": fall_time is not None,
+        "fall_time": fall_time,
+        "keypoints": keypoints,
+    }
