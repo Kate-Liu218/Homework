@@ -3,10 +3,12 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import cv2
 from streamlit.testing.v1 import AppTest
 
+from system.app.mock_predict import predict_video
 from system.app.video_io import prepare_preview, video_path
 
 
@@ -66,11 +68,12 @@ class InterfaceTests(unittest.TestCase):
         return next(b for b in self.app.button if b.label == label)
 
     def test_upload_predict_reset(self):
-        self.assertTrue(self.button("运行模拟预测").disabled)
+        self.assertTrue(self.button("开始检测").disabled)
         self.app.file_uploader[0].set_value(("自制样本.mp4", SAMPLE.read_bytes(), "video/mp4")).run()
         self.assertFalse(self.app.exception)
         self.assertEqual(len(self.app.get("video")), 1)
-        self.button("运行模拟预测").click().run()
+        with patch("algorithm.src.predict.predict_video", side_effect=predict_video):
+            self.button("开始检测").click().run()
         result = self.app.session_state["result"]
         self.assertEqual(result["fall_time"], 1.33)
         self.assertAlmostEqual(max(result["probs"]), .93)
@@ -78,12 +81,12 @@ class InterfaceTests(unittest.TestCase):
         self.button("更换视频").click().run()
         self.assertNotIn("result", self.app.session_state)
         self.assertFalse(self.app.get("video"))
-        self.assertTrue(self.button("运行模拟预测").disabled)
+        self.assertTrue(self.button("开始检测").disabled)
 
     def test_bad_upload_then_demo(self):
         self.app.file_uploader[0].set_value(("bad.mp4", b"bad", "video/mp4")).run()
         self.assertTrue(self.app.error)
-        self.assertTrue(self.button("运行模拟预测").disabled)
+        self.assertTrue(self.button("开始检测").disabled)
         self.button("载入示例视频").click().run()
         self.assertFalse(self.app.error)
-        self.assertFalse(self.button("运行模拟预测").disabled)
+        self.assertFalse(self.button("开始检测").disabled)

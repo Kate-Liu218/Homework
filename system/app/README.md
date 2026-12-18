@@ -1,70 +1,37 @@
-# system/app/ · Streamlit 前端应用
+# PoseGuard · 视频跌倒检测
 
-> **负责人**：杨宇江  
-> **目录用途**：存放 Streamlit 主应用 `app.py` 及并行开发替身模块 `mock_predict.py`。
+负责人为杨宇江。页面使用陈昊宇提供的 `algorithm.src.predict.predict_video(video_path)`，自制示例与上传视频走相同的推理流程。`mock_predict.py` 仅提供回归测试数据。
 
----
+## 在本机运行
 
-## 本地试用与自测
-
-在仓库根目录使用已安装项目依赖的 Python 3.10 环境运行。
+在仓库根目录激活 Python 3.10 虚拟环境。首次使用时安装项目依赖和 MediaPipe Pose Landmarker Full。
 
 ```bash
+python -m pip install -r requirements.txt
+python -m algorithm.src.extract --install-model
 python -m streamlit run system/app/app.py --server.address=127.0.0.1
-python -m unittest system.tests.test_b1 system.tests.test_b2 system.tests.test_b3 -v
 ```
 
-1. 选择 MP4、AVI 文件，或点击「载入示例视频」。示例是 3 秒的自制步行动画。
-2. 播放预览，检查分辨率、时长和帧率。H.264 MP4 直接播放，AVI 等格式用 OpenCV 转成静音 WebM 预览，长边最多 960 像素。转码耗时随视频长度增加，预测仍接收原文件。
-3. 点击「运行模拟预测」，或在「跌倒模拟」和「正常模拟」间切换。两个场景都使用预设的 13 个时间窗口，与视频内容无关。步行动画也可以用于演示报警，不能用于评价模型。
-4. 点击「更换视频」清空预览与预测结果。损坏文件应提示错误并禁用预测。
+第二条命令联网下载姿态模型，校验 SHA-256 后写入当前环境的 `share/pose_landmarker_full.task`。随机森林文件 `algorithm/models/model.pkl` 随仓库提供。配置完成后可在本机离线检测，网页不会自动下载模型。缺少模型或推理失败时保留原视频并提示错误，不展示上次结果。
 
-本阶段已验证 Python 3.10.22、Streamlit 1.65.0、OpenCV 5.1.0。自动化用例验证界面、转码和模拟接口，真实视频联调与失败案例另行记录。
+## 操作与结果
 
-## B2 骨架叠加
+1. 上传 MP4 或 AVI，或点击「载入示例视频」体验自制步行动画。尽量保持单人全身入镜，至少提供 30 帧。H.264 MP4 直接播放，AVI 等格式会转成静音 WebM 供浏览器预览。
+2. 点击「开始检测」。模型按 30 帧窗口、5 帧步长分析视频。首次跌倒时刻为第一个触发报警的窗口中心时间，单位为秒。界面直接采用 `is_fall` 和 `fall_time`，无报警时显示短横线。
+3. 概率图的红色横虚线标出模型文件中的阈值，竖虚线标出首次报警时刻。悬停可查看窗口时间和概率。姿态不足的窗口由接口以 0 占位，不参与报警。整段无法评分时提示错误。
+4. 切换「骨架叠加」可对照原画。骨架直接使用本次返回的 `(N, 33, 4)` 数组，按原帧号绘制。绿色和黄色分别代表人物左、右侧。不可见、超出画面或可见度低于 0.5 的点不连线，缺失帧保留原画。可下载等帧率的静音 WebM，长边最多 960 像素。
+5. 点击「重新检测」重新推理，或「更换视频」清空当前视频、骨架和结果。临时文件在处理完成后删除。
 
-**直接演示**　点击「载入示例视频」，默认显示骨架。播放时观察肩、肘、腕、髋、膝、踝和脚尖。绿色表示人物左侧，黄色表示右侧。关闭「骨架叠加」可对照原画，再次打开可复用当前视频已生成的结果。示例坐标与步行动画同源，离线可用。
+## URFD 双画面视频
 
-**自行上传**　在团队预测接口交付前，上传的视频可以通过本机 MediaPipe 单人姿态模型预览骨架。若尚未安装模型，请先激活项目虚拟环境，在仓库根目录运行一次以下命令。
+普通上传直接把原文件交给算法。对于保留原文件名（如 `fall-01-cam0.mp4`、`adl-01-cam0.mp4`）的 640×240 URFD 视频，算法自带的裁切逻辑只对指定原始数据目录生效。网页在临时目录用 FFV1 无损保留右侧 320×240 彩色画面，按原帧率调用相同接口。绘制前将横坐标映射回右半画面，并按原始宽度换算深度。**改名后会按普通视频处理**。
+
+## 回归验证
 
 ```bash
-python -m system.app.pose_preview
+python -m unittest discover -s system/tests -p "test_*.py" -v
 ```
 
-该命令从 Google 下载 [Pose Landmarker Lite](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task)，校验 SHA-256 后写入当前虚拟环境的 `share/pose_landmarker_lite.task`。已验证 MediaPipe 1.4.0。模型文件不随仓库分发，网页本身不会下载模型或发送视频。未安装时仍可使用内置示例和 B1 功能。
+`test_b4.py` 包含实际模型对步行动画的推理、返回值校验、双画面裁切与坐标回映、短视频和推理失败清理。缺少 Full 模型时真实推理测试会跳过。旧版 B2 的独立 Lite 预览测试仅在本机另有 Lite 模型时运行。自动化检查与少量联调样本不能用于估算模型准确率。
 
-上传后打开「骨架叠加」，等进度条结束再播放。下方显示有可见骨架的帧数，不能据此评价识别准确率。仅显示可见度至少 0.5 且坐标有效的点，不跨过缺失关节连线。未识别到人体时保留原画，全部帧均无骨架时不提供空结果下载。点击「下载骨架视频」可保存静音 WebM，长边最多 960 像素，按原视频标称帧率编码。更换视频后清空缓存。
-
-**联调说明**　`skeleton.render_overlay(path, preview, keypoints)` 接收原始画面归一化坐标，形状为 `(N, 33, 4)`，每点依次为 x、y、z、可见度。按帧序号匹配，忽略多余坐标，缺少坐标的尾帧保留原画。B4 联调时应传入真实预测结果的 `keypoints`，并将骨架缓存与本次结果绑定。当前内置示例使用模拟接口的坐标，外部视频走本地姿态预览，右侧的跌倒判定一律为模拟值。
-
-## B3 报警与概率曲线
-
-选择场景会立即刷新预测区，保留已加载的视频和骨架。切换视频或预测失败会清除上次结果。曲线使用 Streamlit 随附的 Altair 绘制，本机验证版本为 6.2.2。
-
-| 模拟场景 | 报警提示 | 首次跌倒时刻 | 峰值概率 |
-| --- | --- | --- | --- |
-| 跌倒模拟 | 红色「跌倒报警」 | 1.33 秒，窗口概率 62% | 1.67 秒达到 93% |
-| 正常模拟 | 绿色「未检测到跌倒」 | 显示短横线，无竖线 | 22% |
-
-横轴为窗口时刻（秒），纵轴为跌倒概率。红色横虚线为模拟阈值 50%，竖虚线为接口返回的首次跌倒时刻。鼠标悬停可查看每个窗口的时刻和概率。模拟接口取首个概率大于或等于阈值的窗口，后续更高的峰值不改变首次时刻。
-
-界面直接使用 `is_fall` 和 `fall_time`。空序列、时刻与概率数量不一致、无效数值或判定与时刻矛盾时会提示错误。B4 联调前须与算法负责人核对真实阈值，移除模拟场景选择和模拟标识。
-
-## 核心页面功能
-1. **视频上传区**：支持 `.mp4` / `.avi` 文件上传与原始视频预览。
-2. **骨架叠加播放**：读取返回的 `keypoints`（形状 `(N, 33, 4)`），使用 OpenCV 在视频帧上绘制人体骨骼连线并展示。
-3. **跌倒报警提示**：当 `is_fall=True` 时，高亮红色报警框并显示 `fall_time`（首次跌倒时刻，秒）。
-4. **概率时间曲线**：横轴为 `times`（秒），纵轴为 `probs`（跌倒概率 `0~1`），清晰标出阈值线。
-
----
-
-## 并行开发切换方法（重要）
-- **12/17 – 12/21（陈昊宇未交付真实模型前）**：在 `app.py` 中导入替身接口：
-  ```python
-  from system.app.mock_predict import predict_video
-  ```
-- **12/22 联调日（切换为真实算法接口）**：改为以下导入，同步更新模拟模式标识、说明和测试，并核对真实数据的时间轴与帧数。
-  ```python
-  from algorithm.src.predict import predict_video
-  ```
-  两者的输入参数和返回字典字段完全一致。
+联调素材来自 [UR Fall Detection Dataset](https://fenix.ur.edu.pl/mkepski/ds/uf.html)，按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 用于课程验证，原片未纳入仓库。参考文献为 Bogdan Kwolek 和 Michal Kepski（2014），*Human fall detection on embedded platform using depth maps and wireless accelerometer*，Computer Methods and Programs in Biomedicine 117(3)，489–501。

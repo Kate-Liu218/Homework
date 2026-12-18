@@ -1,9 +1,4 @@
-"""前端并行开发用替身推理接口（负责人：杨宇江使用，接口契约与 algorithm/src/predict.py 一致）。
-
-用途：在陈昊宇交付真实模型（12/21）之前，杨宇江直接调用本模块的 `predict_video()`
-完成界面布局、骨架绘制、报警横幅和概率曲线绘制；联调时仅需将导入路径改为：
-    from algorithm.src.predict import predict_video
-"""
+"""B1–B3 回归测试用固定数据。实际页面只调用 algorithm.src.predict。"""
 
 from __future__ import annotations
 

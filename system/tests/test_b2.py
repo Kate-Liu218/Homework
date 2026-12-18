@@ -108,6 +108,8 @@ class OverlayTests(unittest.TestCase):
         app = AppTest.from_file(str(SYSTEM / "app" / "app.py"), default_timeout=20).run()
         next(b for b in app.button if b.label == "载入示例视频").click().run()
         self.assertFalse(app.exception)
+        with patch("algorithm.src.predict.predict_video", side_effect=predict_video):
+            next(b for b in app.button if b.label == "开始检测").click().run()
         self.assertTrue(app.toggle[0].value)
         self.assertEqual(app.session_state["overlay"].drawn, 90)
         app.toggle[0].set_value(False).run()

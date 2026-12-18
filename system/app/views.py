@@ -32,17 +32,18 @@ def topbar():
     with st.container(key="top", horizontal=True, vertical_alignment="center"):
         with st.container():
             st.html(f'<div class="brand"><i>{icon("logo")}</i>PoseGuard'
-                    '<span>跌倒检测系统</span><small>模拟模式</small></div>')
+                    '<span>跌倒检测系统</span><small>本地模型</small></div>')
         with st.popover("使用说明", icon=":material/help_outline:"):
             st.markdown("""**如何使用**
 
 1. 选择 MP4、AVI 文件，或载入自制步行示例。
 2. 播放预览，确认画面完整。部分视频会转为静音 WebM。
-3. 打开「骨架叠加」对照原画，点击「下载骨架视频」保存静音 WebM。示例使用动画坐标，上传视频使用本机 MediaPipe，缺失帧保留原画。
-4. 点击「运行模拟预测」或切换模拟场景。红色虚线表示阈值，红色竖线标出首次跌倒时刻。指向曲线可查看每个窗口的数值。
-5. 点击「更换视频」清除当前结果并重新上传。
+3. 点击「开始检测」。模型分析原始视频，每 30 帧为一个窗口，每次前进 5 帧。请至少上传 30 帧。
+4. 检测完成后可切换骨架或下载静音骨架视频。缺失姿态的帧保留原画。
+5. 红色横虚线表示模型阈值，竖线标出首次报警窗口的中心时刻。悬停查看各窗口概率。部分窗口无法评分时接口用 0 占位。
+6. 点击「更换视频」清除结果并重新上传。
 
-两组模拟数据独立于视频画面，不能用于实际判断跌倒。""")
+自制动画仅用于演示操作。远景、遮挡和多人入镜都可能导致误判。""")
 
 
 def heading(kind, title, status):
@@ -53,7 +54,7 @@ def heading(kind, title, status):
 def result_view(result, ready, threshold):
     if result is None:
         label = "视频已就绪" if ready else "等待上传视频"
-        help_text = "点击下方按钮查看模拟结果" if ready else "上传后可运行模拟预测"
+        help_text = "点击下方按钮分析视频并生成骨架" if ready else "上传后可开始检测"
         monitor = svg_image("""
           <svg viewBox="0 0 160 110" width="146" fill="none" aria-hidden="true">
             <circle cx="80" cy="55" r="53" fill="#f3f7ff"/>
@@ -81,11 +82,11 @@ def result_view(result, ready, threshold):
                        f'stroke="white" stroke-linecap="round" stroke-width="2">{glyph}</svg>')
     st.html(f"""
     <div class="summary {style}">
-      <div class="verdict" role="{role}">{symbol}<strong>{title}</strong><span>模拟结果</span></div>
+      <div class="verdict" role="{role}">{symbol}<strong>{title}</strong><span>随机森林</span></div>
       <div class="numbers">
         <div>首次跌倒时刻<b>{when}</b></div><div>峰值概率<b>{max(probs):.0%}</b></div>
       </div>
       <div class="chart">跌倒概率随时间变化<span>阈值 {threshold:.0%}</span></div>
     </div>""")
     st.altair_chart(probability_chart(result, threshold), theme=None, width="stretch",
-                    alt=f"模拟跌倒概率，共 {len(probs)} 个窗口，首次跌倒时刻 {when}")
+                    alt=f"跌倒概率，共 {len(probs)} 个窗口，首次跌倒时刻 {when}")

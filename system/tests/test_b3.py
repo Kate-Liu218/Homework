@@ -66,7 +66,10 @@ class AlarmUITests(unittest.TestCase):
         self.app.file_uploader[0].set_value(
             ("walk.mp4", (system / "demo" / "walk.mp4").read_bytes(), "video/mp4")
         ).run()
-        self.click("运行模拟预测")
+        predictor = patch("algorithm.src.predict.predict_video", side_effect=predict_video)
+        self.predictor = predictor.start()
+        self.addCleanup(predictor.stop)
+        self.click("开始检测")
 
     def click(self, name):
         next(b for b in self.app.button if b.label == name).click().run()
@@ -78,23 +81,25 @@ class AlarmUITests(unittest.TestCase):
     def test_switch_and_clear(self):
         self.assertIn('role="alert"', self.markup())
         self.assertIn("1.33 秒", self.markup())
-        self.app.segmented_control[0].select("正常模拟").run()
+        self.predictor.side_effect = normal_demo
+        self.click("重新检测")
         self.assertIn("未检测到跌倒", self.markup())
         self.assertIn("22%", self.markup())
         self.assertNotIn("1.33 秒", self.markup())
         self.assertNotIn('role="alert"', self.markup())
-        self.app.segmented_control[0].select("跌倒模拟").run()
+        self.predictor.side_effect = predict_video
+        self.click("重新检测")
         self.assertIn("跌倒报警", self.markup())
         self.click("更换视频")
         self.assertNotIn("result", self.app.session_state)
         self.assertNotIn('role="alert"', self.markup())
 
     def test_bad_response_clears_stale_alert_then_recovers(self):
-        with patch("system.app.mock_predict.predict_video", return_value={}):
-            self.click("重新模拟预测")
+        with patch("algorithm.src.predict.predict_video", return_value={}):
+            self.click("重新检测")
         self.assertTrue(self.app.error)
         self.assertNotIn("result", self.app.session_state)
         self.assertNotIn('role="alert"', self.markup())
-        self.click("运行模拟预测")
+        self.click("开始检测")
         self.assertFalse(self.app.error)
         self.assertIn("跌倒报警", self.markup())

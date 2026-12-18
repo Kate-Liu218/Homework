@@ -9,8 +9,9 @@
 
 | 路径 | 说明 |
 | --- | --- |
-| [app/README.md](app/README.md) | Streamlit 界面说明与并行开发切换指南 |
-| [app/mock_predict.py](app/mock_predict.py) | 已就绪的替身推理接口，供 Day 1 直接开发 UI |
+| [app/README.md](app/README.md) | Streamlit 启动、真实模型安装与联调说明 |
+| [app/detection.py](app/detection.py) | 真实推理接口、URFD 画面适配与结果校验 |
+| [app/mock_predict.py](app/mock_predict.py) | 固定回归测试数据，仅供自动化测试 |
 | [tests/README.md](tests/README.md) | 功能测试与失败案例记录表模板 |
 | [demo/README.md](demo/README.md) | 网上演示视频来源登记与兜底录屏说明 |
 
@@ -24,7 +25,7 @@
 - **M4（12/24–25）**：完善运行说明文档，完成第 14–19 页 PPT。
 
 ## 启动与日志规范
-- 启动命令（在仓库根目录 `homework/` 下执行）：
+- 首次运行请先按 [应用说明](app/README.md) 安装依赖和 Full 姿态模型。在仓库根目录启动：
   ```bash
   streamlit run system/app/app.py
   ```
