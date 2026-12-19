@@ -16,8 +16,8 @@
 | --- | --- | --- | --- |
 | `walk.mp4` | 步行动画 | 本组系统模块自制，程序生成 | B1 预览样例，3 秒、960 × 540、30 fps，仅用于检查界面和播放 |
 | `walk_pose.npz` | 示例关节坐标 | 来自 `walk.mp4` 的动画关节与相机投影 | 数组 `keypoints` 为 float32，形状 (90, 33, 4)，未使用的点填 NaN。仅用于 B2 演示，不作训练或评估数据 |
-| `demo_fall_01.mp4` | 跌倒演示 | 待刘宸宇 12/19 补充 | 固定机位、单人、全身入镜 |
-| `demo_normal_01.mp4` | 正常日常动作 | 待刘宸宇 12/19 补充 | 坐下/弯腰，验证不误报 |
+| `demo_fall_01.mp4` | 跌倒演示（外部实测） | [punpayut/Fall-Detection](https://github.com/punpayut/Fall-Detection/blob/main/deployment/huggingface_space/fall_example_2.mp4)（MIT 许可） | 1280×720、30 fps、4.07 秒、1.68 MB（H.264 直播）；室内单人行走后倒地，实测 `is_fall=True`，首次报警 **2.00 秒**，峰值 **95.8%**（19/19 窗口有效） |
+| `demo_normal_01.mp4` | 正常日常动作（外部实测） | [punpayut/Fall-Detection](https://github.com/punpayut/Fall-Detection/blob/main/deployment/huggingface_space/fall_example_4.mp4)（MIT 许可） | 1280×720、30 fps、3.00 秒、1.63 MB（H.264 直播）；室内单人快跑/步行，实测 `is_fall=False`，峰值 **56.8%**（阈值 65%，13/13 窗口有效） |
 | [演示录屏.mp4](演示录屏.mp4) | B6 系统实录 | 杨宇江录制，片中使用 [URFD](https://fenix.ur.edu.pl/mkepski/ds/uf.html) 的 Camera 0 样本 | 52.30 秒，9.84 MB，H.264，1920×1080，30 fps，静音 |
 
 ## B6 现场备用
