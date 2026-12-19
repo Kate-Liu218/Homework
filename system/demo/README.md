@@ -18,4 +18,18 @@
 | `walk_pose.npz` | 示例关节坐标 | 来自 `walk.mp4` 的动画关节与相机投影 | 数组 `keypoints` 为 float32，形状 (90, 33, 4)，未使用的点填 NaN。仅用于 B2 演示，不作训练或评估数据 |
 | `demo_fall_01.mp4` | 跌倒演示 | 待刘宸宇 12/19 补充 | 固定机位、单人、全身入镜 |
 | `demo_normal_01.mp4` | 正常日常动作 | 待刘宸宇 12/19 补充 | 坐下/弯腰，验证不误报 |
-| `演示录屏.mp4` | 完整系统录屏 | 本组自制（杨宇江） | 现场兜底备用 |
+| [演示录屏.mp4](演示录屏.mp4) | B6 系统实录 | 杨宇江录制，片中使用 [URFD](https://fenix.ur.edu.pl/mkepski/ds/uf.html) 的 Camera 0 样本 | 52.30 秒，9.84 MB，H.264，1920×1080，30 fps，静音 |
+
+## B6 现场备用
+
+提前将 [演示录屏.mp4](演示录屏.mp4) 下载到演示电脑。现场需要切换时，直接用本地播放器全屏播放，无需启动 Streamlit、加载模型或连接网络。右侧为后期添加的步骤提示，鼠标位置用蓝色圆圈标记。仅加速了两次等待模型计算的画面，视频动作保留原速。
+
+| 录屏位置 | 操作与讲解 |
+| --- | --- |
+| 00:00 | 上传并播放 `fall-01-cam0.mp4`。左半是深度图，模型分析右半的彩色画面。 |
+| 00:09 | 点击「开始检测」，调用本地姿态模型和随机森林。 |
+| 00:13 | 关闭再开启「骨架叠加」，播放带关节连线的跌倒片段。 |
+| 00:24 | 回看首次报警帧并悬停查看曲线。原片 3.17 秒时概率为 76.9%，超过 65% 阈值。3.33 秒达到峰值 91.6%，页面取整显示 92%。 |
+| 00:34 | 点击「更换视频」，上传并检测 `adl-01-cam0.mp4`。主动下蹲片段峰值为 36.0%，未报警。 |
+
+片源为 [UR Fall Detection Dataset](https://fenix.ur.edu.pl/mkepski/ds/uf.html) 的[跌倒原片](https://fenix.ur.edu.pl/mkepski/ds/data/fall-01-cam0.mp4)和[日常活动原片](https://fenix.ur.edu.pl/mkepski/ds/data/adl-01-cam0.mp4)。片中添加了骨架、检测结果和中文操作说明，录屏按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 许可用于非商业课程演示，原片未入库。引用 Bogdan Kwolek、Michal Kepski（2014），*Human fall detection on embedded platform using depth maps and wireless accelerometer*，Computer Methods and Programs in Biomedicine 117(3)，489–501。
