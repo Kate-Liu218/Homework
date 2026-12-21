@@ -21,5 +21,7 @@
 | [progress/system.md](progress/system.md) | 杨宇江 | 系统与调试每日进度日志 |
 | [materials/README.md](materials/README.md) | 刘宸宇 | 课程材料与外部资料索引说明 |
 | [materials/course-requirements.md](materials/course-requirements.md) | 刘宸宇 | 老师对期末作业的完整要求整理 |
+| [materials/background-research.md](materials/background-research.md) | 刘宸宇 | L2 老龄化（2021–2025 统计公报）、跌倒危害与现有方案对比底稿 |
 | [materials/跌倒检测项目_分工与验收清单.docx](materials/跌倒检测项目_分工与验收清单.docx) | 刘宸宇 | 同步导出的 Word 版分工与验收清单（v1.2） |
-| [presentation/README.md](presentation/README.md) | 刘宸宇 | 20 页 PPT 分页归属与模板/终稿存放说明 |
+| [presentation/README.md](presentation/README.md) | 刘宸宇 | 20 页 PPT 分页归属、防冲突合稿规范与模板/终稿存放说明 |
+| [presentation/speech-and-qa.md](presentation/speech-and-qa.md) | 刘宸宇 | 5 分钟逐页演讲稿、技术白话速览、10 题答辩 Q&A 与彩排/U盘清单 |
