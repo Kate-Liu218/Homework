@@ -50,10 +50,11 @@
 | **随机森林（主模型）** | 概率 ≥ **0.65** | **0.9589** | **1.0000** | **0.7353** | **0.8475** |
 
 - **系统与演示素材**：
-  - 自动化回归测试（B1–B4）：29 项测试通过（28 passed，1 skipped 为可选 Lite 模型）。
+  - 自动化回归测试（B1–B4）：共 29 项，默认环境 **28 项通过、1 项可选 Lite 预览测试跳过**（补装可选 Lite 后 29 项全通过）。
   - 外部演示跌倒样本：[system/demo/demo_fall_01.mp4](system/demo/demo_fall_01.mp4)（MIT 许可，实测 2.00 秒报警 / 峰值 95.8%）。
   - 外部演示正常样本：[system/demo/demo_normal_01.mp4](system/demo/demo_normal_01.mp4)（MIT 许可，实测未报警 / 峰值 56.8%）。
-  - 现场兜底录屏：[system/demo/演示录屏.mp4](system/demo/演示录屏.mp4)（52.3 秒，1080p，9.38 MB）。
+  - 现场兜底录屏：[system/demo/演示录屏.mp4](system/demo/演示录屏.mp4)（52.3 秒，1080p，9.38 MiB / 9.84 MB）。
+  - 最终汇报材料：[20 页终版 PPT（v2.0）](doc/presentation/跌倒检测系统_最终汇报_v2.0.pptx) ｜ [PDF 备份](doc/presentation/跌倒检测系统_最终汇报_v2.0.pdf)
 
 ---
 
@@ -84,10 +85,10 @@
 
 > 统一使用 **Python 3.10**，所有命令均在仓库根目录 `homework/` 下执行。
 
-```bash
-# 1. 创建并激活虚拟环境（示例）
+```powershell
+# 1. 创建并激活虚拟环境（Windows PowerShell）
 python -m venv .venv
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 
 # 2. 安装锁定依赖（若默认国内镜像站缺失 mediapipe/streamlit，加 -i https://pypi.org/simple）
 pip install -r requirements.txt
@@ -99,14 +100,17 @@ python -m algorithm.src.extract --install-model
 streamlit run system/app/app.py
 ```
 
+> 更多页面操作与故障排查见 [system/README.md](system/README.md)。
+
 ### 常用复现与测试命令
 
-```bash
-# 运行 B1–B4 系统回归测试（29 项）
+```powershell
+# 运行 B1–B4 系统回归测试（共 29 项，默认 28 项通过、1 项可选 Lite 预览测试跳过）
 python -m unittest discover -s system/tests -p "test_*.py" -v
 
 # 一键复现随机森林训练与测试集评估（基于已提取的 70 份关键点 CSV）
 python -m algorithm.src.train
+python -m algorithm.src.evaluate
 ```
 
 - 本系统定位为“跌倒检测辅助工具”，不宣称医疗诊断功能。
